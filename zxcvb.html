@@ -1,0 +1,1167 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="パン屋からの脱出" />
+  <link rel="icon" href="favicon.ico" />
+  <title>パン屋からの脱出</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      font-family: "Arial", sans-serif;
+      background: linear-gradient(135deg, #2c1810, #1a0f08);
+      color: #f4f1e8;
+      width: 100%;
+      overflow-x: hidden;
+      /* ←これ重要 */
+    }
+
+    .game-container {
+      width: 100%;
+      max-width: 1408px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .game-scene {
+      position: relative;
+    }
+
+    #gameCanvas {
+      display: block;
+    }
+
+    #endingSnow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    #endingSnow:not([hidden]) {
+      background-image:
+        radial-gradient(2px 2px at 17% 23%, #fffdf5 55%, transparent 100%),
+        radial-gradient(2.5px 2.5px at 71% 67%, #fff9ebdf 50%, transparent 100%),
+        radial-gradient(1.3px 1.3px at 29% 60%, #fff9ebbf 50%, transparent 100%),
+        radial-gradient(1px 1px at 83% 14%, #fff9eba3 50%, transparent 100%);
+      background-size: 163px 157px, 163px 157px, 107px 119px, 107px 119px;
+      animation: ending-snowfall 24s linear infinite;
+    }
+
+    @keyframes ending-snowfall {
+      0% {
+        background-position: 0 0, 0 0, 0 0, 0 0;
+      }
+
+      50% {
+        background-position: 36px 235.5px, 36px 235.5px, -18px 119px, -18px 119px;
+      }
+
+      100% {
+        background-position: 0 471px, 0 471px, 0 238px, 0 238px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #endingSnow:not([hidden]) {
+        animation: none;
+      }
+    }
+
+
+    .ui-panel {
+      flex-wrap: wrap;
+      width: 100%;
+      max-width: 1048px;
+      min-height: 120px;
+      background: #2c1810;
+      box-sizing: border-box;
+      display: flex;
+      align-items: flex-start;
+    }
+
+    .inventory {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      align-items: center;
+      padding: 0 12px;
+      flex-wrap: nowrap;
+      max-width: 720px;
+      margin: 0 auto;
+      margin-top: 6px;
+    }
+
+    .inventory-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      padding: 0 8px;
+      box-sizing: border-box;
+    }
+
+    .inventory-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .inventory-nav {
+      width: 44px;
+      height: 44px;
+      border: 2px solid #d4af37;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #4a2a18, #241208);
+      color: #f8e4a2;
+      font-size: 24px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+
+    .inventory-nav:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    .inventory-slot {
+      width: 80px;
+      height: 80px;
+      max-width: 80px;
+      max-height: 80px;
+      border: 2px solid #d4af37;
+      background: rgba(212, 175, 55, 0.1);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .inventory-slot:hover {
+      background: rgba(212, 175, 55, 0.2);
+      transform: scale(1.05);
+    }
+
+    .inventory-slot.selected {
+      border: 3px solid #9f2b02;
+      /* 金色・太め推奨 */
+      box-shadow: 0 0 12px #ff8c0099;
+      background: rgba(255, 215, 0, 0.15);
+    }
+
+    .inventory-slot.inventory-flash {
+      animation: inventoryCardFlash 0.7s ease-out 1;
+    }
+
+    @keyframes inventoryCardFlash {
+      0% {
+        box-shadow:
+          0 0 0 rgba(255, 238, 128, 0),
+          inset 0 0 0 rgba(255, 238, 128, 0);
+        background: rgba(212, 175, 55, 0.1);
+      }
+
+      25% {
+        box-shadow:
+          0 0 22px rgba(255, 238, 128, 0.98),
+          inset 0 0 18px rgba(255, 238, 128, 0.58);
+        background: rgba(255, 238, 128, 0.32);
+      }
+
+      100% {
+        box-shadow:
+          0 0 0 rgba(255, 238, 128, 0),
+          inset 0 0 0 rgba(255, 238, 128, 0);
+        background: rgba(212, 175, 55, 0.1);
+      }
+    }
+
+    .inventory-slot img {
+      max-width: 60px;
+      max-height: 60px;
+      object-fit: contain;
+    }
+
+    .inventory-selected {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 34px;
+      padding: 4px 8px;
+      border: 1px solid rgba(212, 175, 55, 0.7);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    .inventory-selected-main {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .inventory-selected-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(212, 175, 55, 0.7);
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      overflow: hidden;
+    }
+
+    .inventory-selected-thumb img {
+      max-width: 22px;
+      max-height: 22px;
+      object-fit: contain;
+    }
+
+    .inventory-selected-text {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1px;
+    }
+
+    .inventory-selected-label {
+      font-size: 10px;
+      line-height: 1;
+      color: #e8cc75;
+      opacity: 0.92;
+    }
+
+    .inventory-selected-name {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: #f8f3de;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inventory-selected-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .inventory-selected-btn {
+      min-width: 50px;
+      height: 28px;
+      padding: 0 10px;
+      border: 1px solid rgba(212, 175, 55, 0.85);
+      border-radius: 8px;
+      background: linear-gradient(180deg, rgba(74, 42, 24, 0.95), rgba(36, 18, 8, 0.95));
+      color: #f8e4a2;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inventory-selected-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .magnifier-btn {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid #d4af37;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px #0002;
+      cursor: pointer;
+      z-index: 10;
+      transition: box-shadow 0.15s;
+    }
+
+    .magnifier-btn:hover {
+      box-shadow: 0 0 10px #ffd70099;
+    }
+
+    .magnifier-btn img {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .info-panel {
+      width: 100%;
+      padding: 2px;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+
+    .message-area {
+      background: rgba(0, 0, 0, 0.8);
+      padding: 5px;
+      border-radius: 5px;
+      margin-bottom: 2px;
+      height: 65px;
+      min-height: 40px;
+      border: 1px solid #d4af37;
+      position: relative;
+    }
+
+    #statusIconArea {
+      position: absolute;
+      bottom: 6px;
+      right: 12px;
+      display: flex;
+      gap: 8px;
+      z-index: 5;
+    }
+
+
+    .navigation {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .nav-btn {
+      padding: 8px 16px;
+      background: linear-gradient(135deg, #d4af37, #b8941f);
+      border: none;
+      border-radius: 5px;
+      color: #1a0f08;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .nav-btn:hover {
+      background: linear-gradient(135deg, #b8941f, #d4af37);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn:disabled {
+      background: #666;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: linear-gradient(135deg, #2c1810, #1a0f08);
+      padding: 30px;
+      border-radius: 10px;
+      border: 3px solid #d4af37;
+      /*  max-width: calc(100vw - 60px); */
+      text-align: center;
+      max-width: min(96vw, 640px);
+      max-height: calc(100vh - 64px);
+      /* 画面に収める */
+      overflow: auto;
+      /* はみ出したらスクロール */
+      padding: 20px;
+      /* ちょい圧縮 */
+    }
+
+
+    .modal-top-close-bar {
+      position: sticky;
+      top: -20px;
+      z-index: 20;
+      display: flex;
+      justify-content: flex-end;
+      margin: -20px -20px 0;
+      padding: 4px 8px;
+      background: #24140d;
+    }
+
+    #modalContent .modal-top-close {
+      min-width: 44px;
+      min-height: 44px;
+      margin: 0;
+      padding: 8px 12px;
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+
+
+    .showobj-image {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: min(92vw, 560px);
+      max-height: min(72vh, 460px);
+      margin: 0 auto 20px;
+      object-fit: contain;
+    }
+
+    .paper-article {
+      box-sizing: border-box;
+      max-width: 34rem;
+      padding: clamp(14px, 4vw, 28px);
+      background: #f4eddb;
+      color: #272219;
+      font-family: "Yu Mincho", "Hiragino Mincho ProN", serif;
+      text-align: left;
+      line-height: 1.75;
+    }
+
+    .paper-article h4 {
+      margin: 0 0 1rem;
+      padding: 0.5rem 0;
+      border-top: 3px double currentColor;
+      border-bottom: 1px solid currentColor;
+      font-size: clamp(1.25rem, 4vw, 1.75rem);
+      line-height: 1.4;
+    }
+
+    .paper-article p {
+      margin: 0 0 0.75rem;
+    }
+
+    .newspaper-interview {
+      padding-top: 0.75rem;
+      border-top: 1px solid currentColor;
+    }
+
+    .newspaper-interview h5 {
+      margin: 0 0 0.25rem;
+      font-size: 1rem;
+    }
+
+    .newspaper-interview blockquote {
+      margin: 0;
+    }
+
+    .modal-anim {
+      display: grid;
+      width: min(400px, 80vw, 65vh);
+      margin: 0 auto 16px;
+    }
+
+    .modal-anim img {
+      grid-area: 1 / 1;
+      display: block;
+      width: 100%;
+    }
+
+    .modal-anim img+img {
+      animation: modal-anim-fade-in 0.7s ease 0.6s both;
+    }
+
+    .modal-anim img:nth-child(3) {
+      animation-delay: 1.9s;
+    }
+
+    @keyframes modal-anim-fade-in {
+      from {
+        opacity: 0;
+      }
+
+      to {
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal-anim img+img {
+        animation: none;
+      }
+
+      .modal-anim img:not(:last-child) {
+        visibility: hidden;
+      }
+    }
+
+    .modal button {
+      margin: 10px;
+      padding: 10px 20px;
+      background: #d4af37;
+      border: none;
+      border-radius: 5px;
+      color: #1a0f08;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .mikan-hint-stage {
+      display: grid;
+      place-items: center;
+      width: min(340px, calc(96vw - 46px));
+      aspect-ratio: 1;
+    }
+
+    .mikan-hint-stage img {
+      width: 32%;
+      aspect-ratio: 1;
+      object-fit: contain;
+      animation: mikan-hint-motion 7s ease-in-out both;
+    }
+
+    @keyframes mikan-hint-motion {
+      0%, 9%, 23%, 27%, 41%, 45%, 59%, 63%, 77%, 81%, 95%, 100% {
+        transform: translate(0, 0);
+      }
+      14%, 18% { transform: translate(100%, 100%); }
+      32%, 36% { transform: translate(-100%, -100%); }
+      50%, 54%, 68%, 72% { transform: translate(-100%, 100%); }
+      86%, 90% { transform: translate(100%, -100%); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .mikan-hint-directions {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .mikan-hint-stage img {
+        animation: none;
+      }
+    }
+
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: min(100%, 180px);
+      margin: 16px auto;
+    }
+
+    .modal .drawer-grid button {
+      aspect-ratio: 1;
+      margin: 0;
+      padding: 0;
+      border: 1px solid #795338;
+      background: #fff;
+    }
+
+    .modal .drawer-grid button[aria-pressed="true"] {
+      background: #795338;
+    }
+
+    .oven-color-grid,
+    .shelf-storage-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      width: min(100%, 118px);
+    }
+
+    .modal .oven-color-grid button,
+    .modal .shelf-storage-grid button {
+      border-radius: 0;
+    }
+
+    .modal .shelf-storage-grid button {
+      background: #fff3b8;
+    }
+
+    .modal .shelf-storage-grid button:active {
+      background: #e9cf76;
+    }
+
+    .modal .oven-color-grid .oven-red-button {
+      background: #d54841;
+    }
+
+    .modal .oven-color-grid .oven-blue-button {
+      background: #3777c9;
+    }
+
+    .oven-letter-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(100%, 260px);
+    }
+
+    .cabinet-symbol-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      width: min(350px, calc(96vw - 46px));
+    }
+
+    .desk-drawer-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: min(240px, calc(96vw - 46px));
+    }
+
+    .modal .oven-letter-grid button,
+    .modal .cabinet-symbol-grid button {
+      border-radius: 0;
+      font-size: 1.2rem;
+    }
+
+    .modal .oven-letter-grid button {
+      background: #ffd3a3;
+      font-size: 2.5rem;
+    }
+
+    .modal .cabinet-symbol-grid button,
+    .modal .desk-drawer-grid button {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 0;
+      font-size: 2.75rem;
+      line-height: 1;
+    }
+
+    .modal .cabinet-symbol-grid button {
+      background: #C0B9B3;
+    }
+
+    .refrigerator-letter-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      width: min(100%, 300px);
+    }
+
+    .modal .refrigerator-letter-grid button {
+      border-radius: 0;
+      background: #e6d7f5;
+      font-size: 2.75rem;
+    }
+
+    .cabinet-lock-arrow {
+      color: #C0B9B3;
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .kitchen-door-grid {
+      grid-template-columns: repeat(2, 1fr);
+      width: min(100%, 118px);
+    }
+
+    .storage-dial {
+      display: block;
+      width: min(160px, 60vw, 30vh);
+      margin: 12px auto;
+      clip-path: circle(45%);
+      transition: transform 140ms ease-out;
+    }
+
+    .storage-dial-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .modal .storage-dial-controls button {
+      margin: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .storage-dial {
+        transition: none;
+      }
+    }
+
+    .modal button.showobj-image-button {
+      display: block;
+      max-width: 100%;
+      margin: 0 auto 20px;
+      padding: 0;
+      background: transparent;
+    }
+
+    .showobj-image-button .showobj-image {
+      max-width: 100%;
+      margin: 0;
+    }
+
+    #modalButtons button {
+      border: none;
+      background: none;
+      padding: 0;
+      margin: 0 10px 10px 0;
+      cursor: pointer;
+      transition:
+        filter 0.1s,
+        box-shadow 0.1s,
+        transform 0.08s;
+      border-radius: 10px;
+    }
+
+    #modalButtons button img {
+      width: 80px;
+      height: 80px;
+      vertical-align: middle;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      transition:
+        filter 0.1s,
+        box-shadow 0.1s,
+        transform 0.08s;
+    }
+
+    #modalButtons button:hover img {
+      filter: brightness(1.08) drop-shadow(0 2px 6px #ffd70050);
+      box-shadow: 0 0 10px #ffd70080;
+      transform: scale(1.05);
+    }
+
+    #modalButtons button:active img,
+    #modalButtons button.pressed img {
+      filter: brightness(0.95) grayscale(20%);
+      box-shadow: 0 0 8px #3332;
+      transform: scale(0.97);
+    }
+
+    #modalButtons button:disabled img {
+      filter: grayscale(90%) opacity(0.5);
+      box-shadow: none;
+    }
+
+    /* テキスト型ボタンも画像ボタン風に */
+    #modalButtons button.text-btn {
+      min-width: 120px;
+      font-size: 1.15em;
+      background: linear-gradient(90deg, #ffe259 0%, #ffa751 100%);
+      color: #7b4a00;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 32px;
+      margin: 0 10px 10px 0;
+      box-shadow: 0 4px 14px #ffc90022;
+      cursor: pointer;
+      transition:
+        background 0.12s,
+        filter 0.1s,
+        box-shadow 0.1s,
+        transform 0.08s;
+      vertical-align: middle;
+      display: inline-block;
+    }
+
+    #modalButtons button.text-btn:hover {
+      background: linear-gradient(90deg, #ffea85 0%, #ffc371 100%);
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px #ffc90055;
+      transform: scale(1.05);
+    }
+
+    #modalButtons button.text-btn:active {
+      filter: brightness(0.96);
+      transform: scale(0.97);
+    }
+
+    #modalButtons button.text-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 閉じるボタン */
+    #modalClose .modal-close-btn {
+      display: inline-block;
+      min-width: 160px;
+      font-size: 1.2em;
+      background: linear-gradient(90deg, #ffe259 0%, #ffa751 100%);
+      color: #7b4a00;
+      font-weight: bold;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 32px;
+      box-shadow: 0 4px 14px #ffc90022;
+      margin-top: 10px;
+      cursor: pointer;
+      transition:
+        background 0.12s,
+        filter 0.1s,
+        box-shadow 0.1s;
+    }
+
+    #modalClose .modal-close-btn:hover {
+      background: linear-gradient(90deg, #ffea85 0%, #ffc371 100%);
+      filter: brightness(1.08);
+      box-shadow: 0 6px 20px #ffc90055;
+    }
+
+    .modal button.ok-btn {
+      margin-top: 8px;
+      font-size: 1.4rem;
+      background-color: #1d9fff;
+      color: #fff;
+    }
+
+    .modal button.ok-btn:hover {
+      background-color: #1789da;
+    }
+
+
+    .image-placeholder {
+      background: linear-gradient(135deg, #444, #666);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ccc;
+      font-size: 14px;
+      text-align: center;
+      border-radius: 5px;
+    }
+
+    .notice {
+      text-overflow: clip;
+    }
+
+    .save-area {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 18px 0 4px 0;
+      align-self: flex-start;
+    }
+
+    @media (max-width: 600px) {
+      #msgText {
+        font-size: 0.8rem;
+      }
+
+      .save-area {
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
+        margin-top: 8px;
+        gap: 16px;
+      }
+
+      .inventory {
+        gap: 6px;
+        align-items: center;
+        padding: 0;
+        width: auto;
+        max-width: none;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        justify-content: center;
+      }
+
+      .inventory-slot {
+        width: clamp(42px, 10.5vw, 52px);
+        height: clamp(42px, 10.5vw, 52px);
+        min-width: 0;
+        min-height: 0;
+      }
+
+      .inventory-slot img {
+        max-width: 72%;
+        max-height: 72%;
+      }
+
+      .inventory-shell {
+        gap: 4px;
+        padding: 0 4px;
+      }
+
+      .inventory-main {
+        gap: 6px;
+      }
+
+      .inventory-nav {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+      }
+
+      .magnifier-btn {
+        display: none;
+      }
+
+      .magnifier-btn img {
+        width: 11px;
+        height: 11px;
+      }
+
+      .inventory-selected {
+        min-height: 30px;
+        padding: 3px 6px;
+        gap: 6px;
+      }
+
+      .inventory-selected-thumb {
+        width: 24px;
+        height: 24px;
+      }
+
+      .inventory-selected-thumb img {
+        max-width: 18px;
+        max-height: 18px;
+      }
+
+      .inventory-selected-label {
+        font-size: 9px;
+      }
+
+      .inventory-selected-name {
+        font-size: 11px;
+      }
+
+      .inventory-selected-actions {
+        gap: 4px;
+      }
+
+      .inventory-selected-btn {
+        min-width: 42px;
+        height: 24px;
+        padding: 0 8px;
+        font-size: 11px;
+      }
+    }
+
+    @media (min-width: 601px) {
+      .ui-panel {
+        align-items: center;
+      }
+
+      .inventory-shell {
+        width: auto;
+        flex: 1 1 auto;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 0 0 0 4px;
+      }
+
+      .inventory-main {
+        justify-content: flex-start;
+        gap: 6px;
+      }
+
+      .inventory {
+        display: flex;
+        gap: 16px;
+        justify-content: flex-start;
+        align-items: center;
+        max-width: 672px;
+        margin: 0;
+        padding: 0 6px;
+      }
+
+      .save-area {
+        margin: 0 0 0 10px;
+        align-self: center;
+        align-items: center;
+        flex: 0 0 auto;
+      }
+    }
+
+    .save-area .nav-btn {
+      min-width: 80px;
+      padding: 10px 18px;
+      font-size: 15px;
+      background: linear-gradient(135deg, #d4af37 85%, #b8941f 100%);
+      border-radius: 8px;
+      border: none;
+      color: #1a0f08;
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(212, 175, 55, 0.1);
+      transition:
+        background 0.3s,
+        transform 0.2s;
+    }
+
+    .save-area .nav-btn:hover {
+      background: linear-gradient(135deg, #b8941f 70%, #d4af37 100%);
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 0 12px #d4af3740;
+    }
+
+    #roomEffectOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s;
+      z-index: 9999;
+    }
+
+    .title-wrapper {
+      display: flex;
+      width: 100%;
+    }
+  </style>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-F2G9BX4FBF"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() {
+    dataLayer.push(arguments);
+  }
+  gtag("js", new Date());
+
+  gtag("config", "G-F2G9BX4FBF");
+</script>
+</head>
+
+<body>
+
+  <div id="roomEffectOverlay"></div>
+  <div class="game-container">
+    <div class="title-wrapper">
+      <div style="margin: 0 0; text-align: center">
+        <span>パン屋からの脱出</span>
+        <a href="escape50_hint.html" target="_blank" rel="noopener"
+          style="display: block; color: #d4af37; font-weight: bold; font-size: 1.1em; text-decoration: underline">🔍
+          ヒントを見る</a>
+      </div>
+    </div>
+
+    <div class="game-scene">
+      <canvas id="gameCanvas" width="640" height="640" style="width: 90vw; max-width: 640px"></canvas>
+      <div id="endingSnow" aria-hidden="true" hidden></div>
+    </div>
+
+
+
+    <div class="ui-panel">
+      <div class="info-panel">
+        <div class="message-area" id="messageArea">
+          <span id="msgText"></span>
+          <div id="statusIconArea" role="status" aria-live="polite"
+            style="position: absolute; bottom: 6px; right: 12px; display: flex; gap: 8px"></div>
+        </div>
+        <div class="navigation"></div>
+      </div>
+      <div class="inventory-shell">
+        <div class="inventory-main">
+          <button id="inventoryPrev" class="inventory-nav" type="button" aria-label="前のインベントリ">◀</button>
+          <div class="inventory" id="inventory">
+            <div class="inventory-slot"></div>
+            <div class="inventory-slot"></div>
+            <div class="inventory-slot"></div>
+            <div class="inventory-slot"></div>
+            <div class="inventory-slot"></div>
+            <div class="inventory-slot"></div>
+            <div class="inventory-slot"></div>
+          </div>
+          <button id="inventoryNext" class="inventory-nav" type="button" aria-label="次のインベントリ">▶</button>
+        </div>
+        <div class="inventory-selected" id="inventorySelectedBar" aria-live="polite">
+          <div class="inventory-selected-main">
+            <div class="inventory-selected-thumb" id="inventorySelectedThumb"></div>
+            <div class="inventory-selected-text">
+              <span class="inventory-selected-label">選択中</span>
+              <span class="inventory-selected-name" id="inventorySelectedName">なし</span>
+            </div>
+          </div>
+          <div class="inventory-selected-actions">
+            <button id="inventoryInspect" class="inventory-selected-btn" type="button">見る</button>
+            <button id="inventoryClear" class="inventory-selected-btn" type="button">解除</button>
+          </div>
+        </div>
+      </div>
+      <button id="bgm-toggle" onclick="toggleBGM()" style="position: absolute; top: 20px; right: 20px; z-index: 1000">🔊
+        BGM</button>
+      <div class="save-area">
+        <button class="nav-btn" onclick="saveGame()">セーブ</button>
+        <button class="nav-btn" onclick="loadGame()">ロード</button>
+      </div>
+    </div>
+    <div class="notice">
+      当サイトの音源は
+      <a href="https://otologic.jp/" target="blank">OtoLogic</a>
+      ,
+      <a href="https://dova-s.jp/" target="blank">DOVA-SYNDROME</a>
+      作者:
+      <a href="index.html">スラセブン</a>
+    </div>
+  </div>
+
+  <!-- モーダルダイアログ -->
+  <div class="modal" id="modal">
+    <div class="modal-content" id="modalContent">
+      <!-- モーダルの内容は動的に生成 -->
+    </div>
+  </div>
+
+  <audio id="bgm" loop></audio>
+  <audio id="se-click" src="sounds/Short_Accent18-1(Dry).mp3"></audio>
+  <audio id="se-modal-click" src="sounds/common/kachi.mp3"></audio>
+  <audio id="se-item" src="sounds/Inspiration02-1(High).mp3"></audio>
+  <audio id="se-error" src="sounds/Quiz-Buzzer05-1(Mid).mp3"></audio>
+  <audio id="se-hikidashi" src="sounds/common/hikidashi.mp3"></audio>
+  <audio id="se-clear" src="sounds/common/Cyber03-1.mp3"></audio>
+  <audio id="se-fire" src="sounds/common/fire.mp3"></audio>
+  <audio id="se-metal" src="sounds/common/metal.mp3"></audio>
+  <audio id="se-ashioto" src="sounds/common/NES-RPG02-01(Enter).mp3"></audio>
+  <audio id="se-fanta" src="sounds/common/Scene-Fantasize03-3(Fast-Short).mp3"></audio>
+  <audio id="se-gacha" src="sounds/common/Retro_Anime-Switch02-3(Low).mp3"></audio>
+
+  <script src="js/escape50.js"></script>
+
+  <div id="toast" style="
+        position: fixed;
+        left: 50%;
+        top: 14px;
+        transform: translateX(-50%);
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: #1f6feb;
+        color: #fff;
+        font-weight: 700;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s,
+          transform 0.25s;
+        z-index: 9999;
+      "></div>
+</body>
+
+</html>
