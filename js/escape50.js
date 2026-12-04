@@ -684,7 +684,7 @@ const rooms = {
   kitchenShelf: {
     name: "キッチンの棚", clickableAreas: [
       {
-        x: 34.9, y: 0.3, width: 41.9, height: 10.0,
+        x: 32.9, y: 27.3, width: 36.3, height: 8.9,
         onClick: clickWrap(function () {
           showObj(null, "ポイントカードがある", IMAGES.modals.threeCards, "ポイントカードがある");
         }),
@@ -694,7 +694,7 @@ const rooms = {
         item: { img: 'IMAGE_KEY', visible: () => true }
       },
       {
-        x: 9.7, y: 11.0, width: 73.2, height: 27.0,
+        x: 9.1, y: 41.5, width: 89.5, height: 33.7,
         onClick: clickWrap(function () {
           const slot = gameState.selectedItemSlot;
           if (gameState.selectedItem === "cup" && gameState.inventory[slot] === "cup") {
@@ -707,16 +707,6 @@ const rooms = {
           updateMessage("小麦粉の袋がある。");
         }),
         description: '小麦粉の袋',
-        zIndex: 5,
-        usable: () => true,
-        item: { img: 'IMAGE_KEY', visible: () => true }
-      },
-      {
-        x: 4.6, y: 43.8, width: 81.7, height: 55.1,
-        onClick: clickWrap(function () {
-
-        }),
-        description: 'キッチンの棚の下の収納扉',
         zIndex: 5,
         usable: () => true,
         item: { img: 'IMAGE_KEY', visible: () => true }
