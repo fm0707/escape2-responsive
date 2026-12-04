@@ -124,6 +124,7 @@ const IMAGES = {
     badEnd: I50("badend.webp"),
     mikanShocked: I50("modal_mikan_shocked.webp"),
     mikanUpset: I50("modal_mikan_upset.webp"),
+    mikanSmile: I50("modal_mikan_smile.webp"),
     cabinetOpen: I50("modal_cabinet_open.webp"),
     ovenOpen: I50("modal_oven_open.webp"),
     underOvenOpen: I50("modal_under_oven_open.webp"),
@@ -258,7 +259,7 @@ const rooms = {
       {
         x: 47.9, y: 64.7, width: 12.5, height: 10.6,
         onClick: clickWrap(function () {
-          showProductPop("ギャンブルチョコチップパン", "ギャンブルチョコチップパンというパンの売り場だ", IMAGES.modals.chocochip,
+          showProductPop("チョコチップパン", "ギャンブルチョコチップパンというパンの売り場だ", IMAGES.modals.chocochip,
             IMAGES.modals.popChoco, IMAGES.modals.popChocoEn);
         }),
         description: 'ギャンブルチョコチップパン',
@@ -423,6 +424,10 @@ const rooms = {
           const item = gameState.selectedItem;
           if ((item === "breadMandarin" || item === "breadSpecial") && hasItem(item)) {
             updateMessage("わあ、美味しそう！");
+            return;
+          }
+          if (item === "mikan") {
+            updateMessage("みかんだ！美味しそう！ ");
             return;
           }
 
@@ -1327,6 +1332,12 @@ function useItem(slotIndex) {
   if (!clickedItem) return;
 
   const selectedItem = gameState.inventory[gameState.selectedItemSlot];
+  if (selectedItem === "breadSpecial" && clickedItem === "mikan") {
+    clearUsingItem();
+    showImageModal("みかんは微笑んでいる", IMAGES.modals.mikanSmile, null, [{ text: "閉じる", action: "close" }]);
+    return;
+  }
+
   if ((selectedItem === "recipi" && clickedItem === "mikan")
     || (selectedItem === "mikan" && clickedItem === "recipi")) {
     clearUsingItem();
@@ -1883,7 +1894,7 @@ function openUpperOven() {
     if (gameState.selectedItem === "tongs" && gameState.inventory[tongsSlot] === "tongs") {
       gameState.inventory[tongsSlot] = "tongsWithDonut";
       playSE("se-item");
-      showObj("foundDonut", title, IMAGES.items.tongsWithDonut, "ドーナツを取り出した。");
+      showObj("foundDonut", "ドーナツを取り出した。", IMAGES.items.tongsWithDonut, "ドーナツを取り出した。");
       renderCanvasRoom();
       return;
     }
@@ -1915,7 +1926,7 @@ function openCabinetDoor() {
       return;
     }
     if (!addItem("tongs")) return;
-    showObj("tongsTaken", title, IMAGES.modals.cabinetOpen, "トングを手に入れた。");
+    showObj("tongsTaken", "中にはトングがある", IMAGES.modals.cabinetOpen, "トングを手に入れた。");
     return;
   }
 
