@@ -523,7 +523,15 @@ const rooms = {
       },
       {
         x: 14.8, y: 33.3, width: 81.9, height: 27.0,
-        onClick: clickWrap(() => changeRoom("lowerOven")),
+        onClick: clickWrap(() => {
+          const flags = gameState.lowerOven.flags;
+          const breadOnTray = flags.ingredients?.includes("breadSpecial");
+          if (!breadOnTray && (flags.breadSpecialBaked || hasItem("breadSpecial"))) {
+            updateMessage("オーブンだ。");
+            return;
+          }
+          changeRoom("lowerOven");
+        }),
         description: 'オーブンの下段',
         zIndex: 5,
         usable: () => true,
@@ -1638,6 +1646,7 @@ function bakeLowerOven() {
     && sequence.join(",") === "snow,wind,fire,snow") {
     ingredients[ingredients.indexOf("dough")] = "breadSpecial";
     ingredients[ingredients.indexOf("creamcheese")] = null;
+    flags.breadSpecialBaked = true;
     markProgress("bake_bread_special", { item: "breadSpecial" });
     renderCanvasRoom();
     updateMessage(`${getItemName("breadSpecial")}が焼き上がった。`);
