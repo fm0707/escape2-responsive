@@ -1613,6 +1613,8 @@ function pressLowerOvenButton(element) {
 
 function bakeLowerOven() {
   const flags = gameState.lowerOven.flags;
+  const sequence = flags.buttonSequence ?? [];
+  flags.buttonSequence = [];
   const ingredients = flags.ingredients ?? [];
   const placedIngredients = ingredients.filter(Boolean);
   if (placedIngredients.length === 0) {
@@ -1629,8 +1631,6 @@ function bakeLowerOven() {
   }
 
   startLowerOvenGlow();
-  const sequence = flags.buttonSequence ?? [];
-  flags.buttonSequence = [];
 
   if (placedIngredients.length === 2 && placedIngredients.includes("mikan") && placedIngredients.includes("dough")
     && sequence.join(",") === "wind,fire,water,wind") {
