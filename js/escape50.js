@@ -842,7 +842,7 @@ const rooms = {
         item: { img: 'IMAGE_KEY', visible: () => true }
       },
       {
-        x: 34.6, y: 53.9, width: 38.8, height: 29.6,
+        x: 33.7, y: 52.8, width: 39.5, height: 31.8,
         onClick: clickWrap(function () {
           showObj(null, "「メリークリスマス！」", IMAGES.modals.bearWithMikanHightouch, "クマ妖精とみかんは嬉しそうにしている");
 
