@@ -175,7 +175,8 @@ const IMAGES = {
     bearCongratulations: I50("modal_bear_congratulations.webp"),
     bearWithMikan: I50("modal_bear_with_mikan.webp"),
     bearWithMikanHightouch: I50("modal_bear_with_mikan_hightouch.webp"),
-
+    bearHintMikan: I50("modal_bear_hint_mikan.webp"),
+    bearHintRecipe: I50("modal_bear_hint_recipe.webp"),
 
   }
 };
@@ -427,7 +428,15 @@ const rooms = {
             return;
           }
           if (item === "mikan") {
-            updateMessage("みかんだ！美味しそう！ ");
+            showObj(null, "「みかんだ！皮がちょっと削れちゃってるね」", IMAGES.modals.bearHintMikan, "「みかんだ！皮がちょっと削れちゃってるね」");
+            return;
+          }
+          if (item === "popCurry") {
+            showObj(null, "「カレーパンもおいしそうだねえ。なんかシミが付いてるね」", IMAGES.modals.bearHintRecipe, "「カレーパンもおいしそうだねえ。なんかシミが付いてるね」");
+            return;
+          }
+          if (item === "creamcheese") {
+            updateMessage("チーズパンも良いなあ");
             return;
           }
 
