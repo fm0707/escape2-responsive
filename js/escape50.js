@@ -1031,6 +1031,10 @@ function changeRoom(roomId) {
     lowerOvenGlowStartedAt = null;
   }
 
+  if (roomId === "lowerOven") {
+    gameState.lowerOven.flags.buttonSequence = [];
+  }
+
   if (roomId === "end") {
     const flags = gameState.end.flags;
     if (gameState.currentRoom !== "end" || flags.hadMikan === undefined) {
