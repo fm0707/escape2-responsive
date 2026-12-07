@@ -105,7 +105,7 @@ const IMAGES = {
   itemNames: {
     dough: "パン生地",
     dial: "ダイヤル",
-    card4: "カード",
+    card4: "スタンプカード",
     popCurry: "カレーパンのPOP",
     popCurryAburi: "炙ったカレーパンのPOP",
     mikan: "みかん",
@@ -350,7 +350,7 @@ const rooms = {
             { text: "閉じる", action: "close" },
           ], () => {
             if (!addItem("card4")) return;
-            showObj("card4Taken", getItemName("card4"), IMAGES.items.card4, "カードを手に入れた。");
+            showObj("card4Taken", getItemName("card4"), IMAGES.items.card4, "スタンプカードを手に入れた。");
           }, "カードを取る");
         }),
         description: 'ブレッドケース',
@@ -705,9 +705,9 @@ const rooms = {
       {
         x: 32.9, y: 27.3, width: 36.3, height: 8.9,
         onClick: clickWrap(function () {
-          showObj(null, "ポイントカードがある", IMAGES.modals.threeCards, "ポイントカードがある");
+          showObj(null, "スタンプカードがある", IMAGES.modals.threeCards, "スタンプカードがある");
         }),
-        description: '3枚のポイントカード',
+        description: '3枚のスタンプカード',
         zIndex: 5,
         usable: () => true,
         item: { img: 'IMAGE_KEY', visible: () => true }
