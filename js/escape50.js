@@ -54,6 +54,7 @@ const BGM_BASE = USE_LOCAL_ASSETS
 const DEFAULT_BGM = `${BGM_BASE}/lu_la_la.mp3`;
 const END_BGM = `${BGM_BASE}/night_lounge.mp3`;
 const TRUE_END_BGM = `${BGM_BASE}/see_you.mp3`;
+const SPECIAL_TRUE_END_BGM = `${BGM_BASE}/yukino_hurumachi.mp3`;
 
 const IMAGES = {
   rooms: {
@@ -177,6 +178,7 @@ const IMAGES = {
     bearWithMikanHightouch: I50("modal_bear_with_mikan_hightouch.webp"),
     bearHintMikan: I50("modal_bear_hint_mikan.webp"),
     bearHintRecipe: I50("modal_bear_hint_recipe.webp"),
+    bearCelebration: I50("modal_bear_celebration.webp"),
 
   }
 };
@@ -831,7 +833,8 @@ const rooms = {
       {
         x: 62.5, y: 57.6, width: 23.2, height: 26.5,
         onClick: clickWrap(function () {
-          updateMessage("「よいしょ」");
+          showObj(null, "「メリークリスマス！」", IMAGES.modals.bearCelebration, "「メリークリスマス！」");
+
         }),
         description: 'マッチを拾うクマ妖精',
         zIndex: 5,
@@ -839,9 +842,9 @@ const rooms = {
         item: { img: 'IMAGE_KEY', visible: () => true }
       },
       {
-        x: 37.4, y: 54.5, width: 38.9, height: 28.8,
+        x: 34.6, y: 53.9, width: 38.8, height: 29.6,
         onClick: clickWrap(function () {
-          showObj(null, "「脱出おめでとう！」", IMAGES.modals.bearWithMikanHightouch, "クマ妖精とみかんはハイタッチしている");
+          showObj(null, "「メリークリスマス！」", IMAGES.modals.bearWithMikanHightouch, "クマ妖精とみかんは嬉しそうにしている");
 
         }),
         description: 'クマ妖精とみかん',
@@ -1894,15 +1897,32 @@ function openUpperOven() {
   const title = "オーブンの上段";
   const flags = getMainFlags();
   if (flags.upperOvenUnlocked) {
+    const showBearIntro = () => {
+      playSE("se-fanta");
+      showObj("bearAppear", "突然声が響いた", IMAGES.modals.goodSmell, "ドーナツの良い匂いがする。", IMAGES.modals.goodSmellEn, "It smells good.");
+      renderCanvasRoom();
+    };
     if (flags.foundDonut) {
-      updateMessage("もうなにもない");
+      if (flags.bearAppear) {
+        updateMessage("もうなにもない");
+      } else {
+        showBearIntro();
+      }
       return;
     }
     const tongsSlot = gameState.selectedItemSlot;
     if (gameState.selectedItem === "tongs" && gameState.inventory[tongsSlot] === "tongs") {
       gameState.inventory[tongsSlot] = "tongsWithDonut";
       playSE("se-item");
-      showObj("foundDonut", "ドーナツを取り出した。", IMAGES.items.tongsWithDonut, "ドーナツを取り出した。");
+      const message = "ドーナツを取り出した。";
+      if (flags.bearAppear) {
+        showObj("foundDonut", message, IMAGES.items.tongsWithDonut, message);
+      } else {
+        flags.foundDonut = true;
+        markProgress("important_flag_foundDonut", { flagKey: "foundDonut" });
+        showImageModal(message, IMAGES.items.tongsWithDonut, null, [{ text: "次へ", action: showBearIntro }]);
+        updateMessage(message);
+      }
       renderCanvasRoom();
       return;
     }
@@ -1910,11 +1930,7 @@ function openUpperOven() {
     if (!flags.bearAppear) {
       showImageModal("オーブンの上段でドーナツが焼きあがっている", IMAGES.modals.ovenOpen, null, [{
         text: "次へ",
-        action: () => {
-          playSE("se-fanta");
-          showObj("bearAppear", "突然声が響いた", IMAGES.modals.goodSmell, "ドーナツの良い匂いがする。", IMAGES.modals.goodSmellEn, "It smells good.");
-          renderCanvasRoom();
-        },
+        action: showBearIntro,
       }]);
       updateMessage(message);
       return;
@@ -2380,7 +2396,10 @@ function updateBGMButton() {
 }
 
 function syncRoomBGM(roomId) {
-  const src = { end: END_BGM, trueEnd: TRUE_END_BGM }[roomId] ?? DEFAULT_BGM;
+  const src = {
+    end: END_BGM,
+    trueEnd: gameState.trueEnd.flags.backgroundState === 1 ? SPECIAL_TRUE_END_BGM : TRUE_END_BGM,
+  }[roomId] ?? DEFAULT_BGM;
   if (bgm.getAttribute("src") === src) return;
 
   const wasPlaying = !bgm.paused;
