@@ -828,7 +828,7 @@ const rooms = {
   },
   trueEnd: {
     name: "トゥルーエンド",
-    description: "パン屋から脱出しました！おめでとうございます！",
+    description: "パン屋から脱出、鎮魂も行いました！おめでとうございます！",
     clickableAreas: [
       {
         x: 62.5, y: 57.6, width: 23.2, height: 26.5,
