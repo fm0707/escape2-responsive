@@ -164,8 +164,6 @@ const IMAGES = {
     trayDonuts: I50("modal_tray_donuts.webp"),
     trayDonutsTong: I50("modal_tray_donuts_tongs.webp"),
     trayDonutsPut: I50("modal_tray_donuts_put.webp"),
-    newspaper: I50("newspaper.webp"),
-    newspaperEn: I50("newspaper_en.webp"),
     penstand: I50("modal_penstand.webp"),
     penstand2: I50("modal_penstand_2.webp"),
     penstandBtn: I50("modal_penstand_btn.webp"),
@@ -458,19 +456,6 @@ const rooms = {
           img: () => getMainFlags().bearBtnTaken ? "bear" : "bearWithBtn",
           visible: () => getMainFlags().bearAppear
         }
-      },
-      {
-        x: 52.7, y: 68.3, width: 16.2, height: 8.8,
-        onClick: clickWrap(function () {
-          showImageModal("新聞", IMAGES.modals.newspaper, IMAGES.modals.newspaperEn, [
-            { text: "読む", action: showNewspaperArticle },
-            { text: "閉じる", action: "close" },
-          ]);
-        }),
-        description: '新聞',
-        zIndex: 5,
-        usable: () => true,
-        item: { img: 'IMAGE_KEY', visible: () => true }
       },
       {
         x: 0.1, y: 64.3, width: 18.1, height: 30.0,
@@ -1762,6 +1747,8 @@ function offerBreadToGhost() {
   const special = bread === "breadSpecial";
   const modals = IMAGES.modals;
   const frames = special ? [modals.ghostSnowpan1, modals.ghostSnowpan2] : [modals.ghostMandarin1, modals.ghostMandarin2];
+  gameState.fx ??= {};
+  gameState.fx.lockInput = true;
   removeItem(bread);
   gameState.trueEnd.flags.backgroundState = special ? 1 : 0;
   markProgress("offer_bread_to_ghost", { item: bread });
@@ -2216,20 +2203,6 @@ function showImageModal(title, imgSrc, altImgSrc, buttons, onImageClick, imageBu
   if (onImageClick) {
     document.getElementById(imgId + "_button").onclick = onImageClick;
   }
-}
-
-function showNewspaperArticle() {
-  showModal("新聞", `<article class="paper-article">
-    <h4>車が歩道に突っ込む　9歳女児死亡</h4>
-    <p>24日午後4時ごろ、市内の商店街で走行中の自動車が歩道に乗り上げ、通行人をはねる事故があった。</p>
-    <p>この事故で、歩道にいた小学3年生の女児（9）が病院に搬送されたが、間もなく死亡が確認された。</p>
-    <p>現場はパン店や飲食店などが立ち並ぶ路地で、買い物客でにぎわっていた。</p>
-    <p>警察は運転手から事情を聴き、事故の詳しい原因を調べている</p>
-    <section class="newspaper-interview">
-      <h5>父親へのインタビュー</h5>
-      <blockquote>「あの子はいつも、パン屋の前で立ち止まっていました。家のローンがあるからと、我慢させていたんです。あんなことになるなら、一度くらい買ってやればよかった……」</blockquote>
-    </section>
-  </article>`, [{ text: "閉じる", action: "close" }]);
 }
 
 function showImagePages(title, pages, index = 0) {
