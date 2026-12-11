@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="パン屋からの脱出" />
+  <meta name="description" content="パン屋さんからの脱出" />
   <link rel="icon" href="favicon.ico" />
-  <title>パン屋からの脱出</title>
+  <title>パン屋さんからの脱出</title>
   <style>
     body {
       margin: 0;
@@ -544,13 +544,43 @@
     }
 
     @keyframes mikan-hint-motion {
-      0%, 9%, 23%, 27%, 41%, 45%, 59%, 63%, 77%, 81%, 95%, 100% {
+
+      0%,
+      9%,
+      23%,
+      27%,
+      41%,
+      45%,
+      59%,
+      63%,
+      77%,
+      81%,
+      95%,
+      100% {
         transform: translate(0, 0);
       }
-      14%, 18% { transform: translate(100%, 100%); }
-      32%, 36% { transform: translate(-100%, -100%); }
-      50%, 54%, 68%, 72% { transform: translate(-100%, 100%); }
-      86%, 90% { transform: translate(100%, -100%); }
+
+      14%,
+      18% {
+        transform: translate(100%, 100%);
+      }
+
+      32%,
+      36% {
+        transform: translate(-100%, -100%);
+      }
+
+      50%,
+      54%,
+      68%,
+      72% {
+        transform: translate(-100%, 100%);
+      }
+
+      86%,
+      90% {
+        transform: translate(100%, -100%);
+      }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -1035,17 +1065,17 @@
       width: 100%;
     }
   </style>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-F2G9BX4FBF"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag() {
-    dataLayer.push(arguments);
-  }
-  gtag("js", new Date());
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-F2G9BX4FBF"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      dataLayer.push(arguments);
+    }
+    gtag("js", new Date());
 
-  gtag("config", "G-F2G9BX4FBF");
-</script>
+    gtag("config", "G-F2G9BX4FBF");
+  </script>
 </head>
 
 <body>
@@ -1054,7 +1084,7 @@
   <div class="game-container">
     <div class="title-wrapper">
       <div style="margin: 0 0; text-align: center">
-        <span>パン屋からの脱出</span>
+        <span>パン屋さんからの脱出</span>
         <a href="escape50_hint.html" target="_blank" rel="noopener"
           style="display: block; color: #d4af37; font-weight: bold; font-size: 1.1em; text-decoration: underline">🔍
           ヒントを見る</a>
