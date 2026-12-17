@@ -2076,6 +2076,7 @@ function openProductStorage() {
   let turns = "";
   let angle = 0;
   const turn = (direction, step) => {
+    playSE("se-metal");
     turns += direction;
     angle += step;
     dial.style.transform = `rotate(${angle}deg)`;
@@ -2483,7 +2484,7 @@ function loadGameFromSlot(slotIndex) {
   }
 
   if (!saved || saved.__version !== SAVE_VERSION) {
-    updateMessage("互換性のないセーブデータは、このひな型では使用できません。");
+    updateMessage("互換性のないセーブデータは使用できません。");
     return;
   }
   const def = getDefaultGameState();
