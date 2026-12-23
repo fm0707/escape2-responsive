@@ -212,6 +212,7 @@ const IMAGES = {
     dora: I51("modal_dora.webp"),
     threeIconTablet: I51("modal_three_icon_tablet.webp"),
     bearMeripon: I51("modal_bear_meripon.webp"),
+    badendHammer: I51("badend_hammer.webp"),
   },
 };
 
@@ -888,7 +889,7 @@ const rooms = {
             const message = "像をハンマーで叩いた。";
             updateMessage(message);
             showImageModal(message, IMAGES.modals.statueHammer, null, [
-              { text: "次へ", action: showStatueBadEnd }
+              { text: "次へ", action: () => showBadEnd("【BAD END】像の怒りに触れた。", IMAGES.modals.badend) }
             ]);
             return;
           }
@@ -1827,6 +1828,21 @@ function startBearDance() {
 }
 
 function showBearDance() {
+  if (gameState.selectedItem === "hammer") {
+    removeItem("hammer");
+    const message = "クマ妖精にハンマーを奪われた。";
+    updateMessage(message);
+    showModal(message, "", [{
+      text: "次へ",
+      action: () => {
+        cancelAnimationFrame(musicFrame);
+        clearTimeout(melodyTimer);
+        harpAudio.mery?.pause();
+        showBadEnd("【BAD END】クマ妖精は勢いよくハンマーを振り下ろした。", IMAGES.modals.badendHammer);
+      }
+    }]);
+    return;
+  }
   const { bearDancingRight: right, bearDancingLeft: left, bearDanceFinished } = IMAGES.modals;
   const frames = [right, left, right, right, right, left, bearDanceFinished];
   const message = "クマ妖精が楽しそうに踊っている。";
@@ -3154,8 +3170,7 @@ function closeModal() {
   window.dispatchEvent(new Event("modal:closed"));
 }
 
-// ゲームリスタート
-function showStatueBadEnd() {
+function showBadEnd(title, image) {
   ANA.once("ending", "badEnd", {
     ending: "badEnd",
     time_sec: Math.round((Date.now() - playStartedAt) / 1000),
@@ -3163,8 +3178,7 @@ function showStatueBadEnd() {
   const wasPlaying = !bgm.paused;
   bgm.pause();
   playSE("se-uwaa");
-  const title = "【BAD END】像の怒りに触れた。";
-  showImageModal(title, IMAGES.modals.badend, null, [{
+  showImageModal(title, image, null, [{
     text: "最初から",
     action: () => {
       document.getElementById("se-uwaa").pause();
