@@ -211,6 +211,7 @@ const IMAGES = {
     openZoom: I51("modal_open_zoom.webp"),
     dora: I51("modal_dora.webp"),
     threeIconTablet: I51("modal_three_icon_tablet.webp"),
+    bearMeripon: I51("modal_bear_meripon.webp"),
   },
 };
 
@@ -1102,6 +1103,16 @@ const rooms = {
     description: "甲板へ脱出しました！",
     clickableAreas: [
       {
+        x: 40.4, y: 62.2, width: 20.6, height: 25.0,
+        onClick: clickWrap(function () {
+          showObj(null, "「もうすぐ着くね」", IMAGES.modals.bearMeripon, "「もうすぐ着くね」");
+        }),
+        description: 'メリポンに乗るクマ妖精',
+        zIndex: 5,
+        usable: () => true,
+        item: { img: 'IMAGE_KEY', visible: () => true }
+      },
+      {
         x: 0, y: 0, width: 100, height: 100,
         onClick: clickWrap(() => showEndingReport("end")),
         description: "エンディングレポート",
@@ -1112,6 +1123,17 @@ const rooms = {
     name: "トゥルーエンド",
     description: "緑の楽園に脱出しました！",
     clickableAreas: [
+      {
+        x: 31.7, y: 47.0, width: 21.4, height: 25.1,
+        onClick: clickWrap(function () {
+          showObj(null, "「おめでとう！」", IMAGES.modals.bearMeripon, "「おめでとう！」");
+
+        }),
+        description: 'クラッカーを鳴らすクマ妖精',
+        zIndex: 5,
+        usable: () => true,
+        item: { img: 'IMAGE_KEY', visible: () => true }
+      },
       {
         x: 0, y: 0, width: 100, height: 100,
         onClick: clickWrap(() => showEndingReport("trueEnd")),
@@ -1211,9 +1233,17 @@ function showEndingReport(endingId = "end") {
     </div>
   `, [
     { text: "最初から", action: "restart" },
+    { text: "プレイ後アンケート", action: () => openFeedbackForm(endingId) },
     { text: "閉じる", action: "close" },
   ]);
 }
+
+function openFeedbackForm(endingId) {
+  const feedbackUrl = "  https://docs.google.com/forms/d/e/1FAIpQLSfQJMRQYB4xrLEO_WAIETAZWNTStR_8JuQZV-ZsAQQBIxb5PQ/viewform";
+  const params = new URLSearchParams({ "entry.666725843": rooms[endingId].name });
+  window.open(`${feedbackUrl}?${params.toString()}`, "_blank", "noopener");
+}
+
 function initGame() {
   changeRoom(gameState.currentRoom);
   updateInventoryDisplay();
@@ -1934,6 +1964,7 @@ function pourTableBeer() {
   if (gameState.selectedItem !== "beer" || !hasItem("beer")) return updateMessage("空のピッチャーだ。");
   removeItem("beer");
   flags.tableBeerFilled = true;
+  playSE("se-tea");
   tablePourStart = performance.now();
   updateMessage("ピッチャーとカップにビールを注いだ。");
   function animate() {
@@ -2431,7 +2462,7 @@ function inspectWalnut(flagKey) {
 
 function inspectStorageStraw() {
   const flags = getMainFlags();
-  if (!flags.waraBurnt) return;
+  if (!flags.waraBurnt) return updateMessage("わらがある");
   if (flags.lampOnAshes === "lampOn") {
     if (!addItem("lampOn")) return;
     flags.lampOnAshes = null;
@@ -2850,6 +2881,7 @@ function showControlPanel() {
   function submit() {
     if (input !== solution) {
       input = "";
+      status.hidden = false;
       status.textContent = "反応がない。";
       return;
     }
@@ -2868,7 +2900,7 @@ function showControlPanel() {
       <button type="button" aria-label="下">↓</button>
       <button type="button" aria-label="左">←</button>
     </div>
-    <div id="controlStatus" role="status">＿ ＿ ＿ ＿</div>
+    <div id="controlStatus" role="status" hidden></div>
   `, [
     { text: "OK", action: submit },
     { text: "閉じる", action: "close" },
@@ -2878,7 +2910,7 @@ function showControlPanel() {
     button.onclick = () => {
       if (input.length === solution.length) return;
       input += button.textContent;
-      status.textContent = input.padEnd(solution.length, "＿").split("").join(" ");
+      status.hidden = true;
     };
   });
 }
