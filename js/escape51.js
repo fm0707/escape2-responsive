@@ -3162,10 +3162,12 @@ function showStatueBadEnd() {
   });
   const wasPlaying = !bgm.paused;
   bgm.pause();
-  const title = "【BAD END】";
+  playSE("se-uwaa");
+  const title = "【BAD END】像の怒りに触れた。";
   showImageModal(title, IMAGES.modals.badend, null, [{
     text: "最初から",
     action: () => {
+      document.getElementById("se-uwaa").pause();
       restartGame();
       if (wasPlaying) bgm.play().catch(updateBGMButton);
     },
