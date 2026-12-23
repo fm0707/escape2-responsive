@@ -267,6 +267,7 @@ const rooms = {
       {
         x: 52.9, y: 46.9, width: 9.8, height: 12.5,
         onClick: clickWrap(function () {
+          if (!gameState.selectedItem) return updateMessage("鍵穴がある");
           if (gameState.selectedItem === "keyBookshelf" && hasItem("keyBookshelf")) return moveBookshelf();
           if (gameState.selectedItem === "keyBoxRight" || gameState.selectedItem === "keyShip") updateMessage("鍵が合わない");
         }),
@@ -301,7 +302,7 @@ const rooms = {
     ],
   },
   fl1Radder: {
-    name: "はしご",
+    name: "はしご付近",
     clickableAreas: [
       {
         x: 0, y: 0, width: 100, height: 100,
@@ -324,7 +325,7 @@ const rooms = {
     ],
   },
   fl1Storage: {
-    name: "収納",
+    name: "資材置き場",
     clickableAreas: [
       {
         x: 14.6, y: 33.0, width: 12.0, height: 23.6,
@@ -425,7 +426,7 @@ const rooms = {
     ],
   },
   fl1Desk: {
-    name: "机",
+    name: "机付近",
     clickableAreas: [
       {
         x: 60.3, y: 50.5, width: 19.5, height: 18.5,
@@ -458,7 +459,7 @@ const rooms = {
     ],
   },
   fl2Ladder: {
-    name: "2階のはしご",
+    name: "2階のはしご付近",
     clickableAreas: [
       {
         x: 63.4, y: 67.4, width: 30.7, height: 23.3,
@@ -611,7 +612,7 @@ const rooms = {
     ],
   },
   fl2Stairs: {
-    name: "2階の階段",
+    name: "2階の階段付近",
     clickableAreas: [
       {
         x: 75.3, y: 45.9, width: 17.1, height: 31.3,
@@ -691,7 +692,7 @@ const rooms = {
     ],
   },
   fl3Kitchen: {
-    name: "3階のキッチン",
+    name: "3階の食堂",
     clickableAreas: [
       {
         x: 4.1, y: 28.1, width: 19.1, height: 21.9,
@@ -771,7 +772,7 @@ const rooms = {
     ],
   },
   fl3Table: {
-    name: "キッチンのテーブル",
+    name: "食堂のテーブル",
     clickableAreas: [
       {
         x: 0, y: 2, width: 39, height: 51,
@@ -864,7 +865,7 @@ const rooms = {
     ],
   },
   fl3BedroomDoor: {
-    name: "3階の寝室のドア",
+    name: "3階の寝室のドア前",
     clickableAreas: [
       {
         x: 50.9, y: 35.8, width: 14.5, height: 30.0,
@@ -936,7 +937,7 @@ const rooms = {
     ],
   },
   fl3Playroom: {
-    name: "3階のプレイルーム",
+    name: "3階の娯楽室",
     clickableAreas: [
       {
         x: 4.3, y: 59.5, width: 23.0, height: 13.7,
@@ -973,7 +974,7 @@ const rooms = {
           removeItem("keyShip");
           flags.shipDoorUnlocked = true;
           playSE("se-gacha");
-          updateMessage("外へのドアの鍵を開けた。");
+          updateMessage("ドアの鍵を開けた。");
         }),
         description: '外へのドア',
         zIndex: 5,
@@ -1039,7 +1040,7 @@ const rooms = {
     ],
   },
   fl3Shelf: {
-    name: "プレイルームの棚",
+    name: "娯楽室の棚",
     clickableAreas: [
       {
         x: 1.4, y: 32.9, width: 51.0, height: 30.8,
@@ -1108,7 +1109,7 @@ const rooms = {
   },
   trueEnd: {
     name: "トゥルーエンド",
-    description: "脱出しました！",
+    description: "緑の楽園に脱出しました！",
     clickableAreas: [
       {
         x: 0, y: 0, width: 100, height: 100,
