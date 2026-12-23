@@ -210,6 +210,7 @@ const IMAGES = {
     open: I51("modal_open.webp"),
     openZoom: I51("modal_open_zoom.webp"),
     dora: I51("modal_dora.webp"),
+    threeIconTablet: I51("modal_three_icon_tablet.webp"),
   },
 };
 
@@ -348,7 +349,7 @@ const rooms = {
         x: 31.2, y: 63.8, width: 23.6, height: 23.6,
         onClick: clickWrap(function () {
           if (gameState.selectedItem === "keyBoxRight") return updateMessage("鍵が合わない");
-          const panel = `<img class="showobj-image control-panel-image" src="${IMAGES.modals.controlPanel}" alt="操作盤">`;
+          const panel = `<img class="showobj-image control-panel-image" src="${IMAGES.modals.threeIconTablet}" alt="3つの絵の金属板">`;
           showSymbolLock("左の箱", "0123456789", "650", "openBoxStorageLeft", "desk-drawer-grid storage-left-lock", panel, takeBookshelfKey);
         }),
         description: '左の箱閉じた状態',
