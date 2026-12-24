@@ -3181,7 +3181,7 @@ function showBadEnd(title, image) {
   showImageModal(title, image, null, [{
     text: "最初から",
     action: () => {
-      document.getElementById("se-uwaa").pause();
+      document.getElementById("se-uwaa")?.pause();
       restartGame();
       if (wasPlaying) bgm.play().catch(updateBGMButton);
     },
@@ -3215,12 +3215,24 @@ document.getElementById("modalContent").addEventListener("click", (event) => {
   if (event.target.closest(".drawer-grid button:enabled")) playSE("se-modal-click");
 }, { capture: true });
 
+// 古いHTMLがキャッシュに残っている場合も、追加した効果音を使えるようにする。
+for (const [id, file] of [["se-uwaa", "uwaa.wav"], ["se-tea", "tea.mp3"]]) {
+  if (document.getElementById(id)) continue;
+  const audio = new Audio("sounds/common/" + file);
+  audio.id = id;
+  document.body.appendChild(audio);
+}
+
 function playSE(id) {
   const se = document.getElementById(id);
-  se.currentTime = 0;
-  se.play().catch(() => { });
+  if (!se) return;
+  try {
+    if (se.currentTime > 0) se.currentTime = 0;
+    se.play()?.catch(() => {});
+  } catch (error) {
+    console.warn("効果音を再生できませんでした", id, error);
+  }
 }
-// どこかで最初に一度だけ呼ぶ
 
 const loadedImages = {};
 
