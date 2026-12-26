@@ -212,6 +212,7 @@ const IMAGES = {
     dora: I51("modal_dora.webp"),
     threeIconTablet: I51("modal_three_icon_tablet.webp"),
     bearMeripon: I51("modal_bear_meripon.webp"),
+    bearCrystal: I51("modal_bear_crystal.webp"),
     badendHammer: I51("badend_hammer.webp"),
   },
 };
@@ -1106,6 +1107,10 @@ const rooms = {
       {
         x: 40.4, y: 62.2, width: 20.6, height: 25.0,
         onClick: clickWrap(function () {
+          if (gameState.selectedItem === "crystal" && hasItem("crystal")) {
+            const message = "クマ妖精にクリスタルを見せた。";
+            return showObj(null, "「わあー、虹色だ」", IMAGES.modals.bearCrystal, message);
+          }
           showObj(null, "「もうすぐ着くね」", IMAGES.modals.bearMeripon, "「もうすぐ着くね」");
         }),
         description: 'メリポンに乗るクマ妖精',
@@ -1340,7 +1345,7 @@ function changeRoom(roomId) {
   if (END_IDS.has(gameState.currentRoom) && !END_IDS.has(roomId)) return;
 
   if (END_IDS.has(roomId)) {
-    gameState.inventory = [];
+    gameState.inventory = roomId === "end" && hasItem("crystal") ? ["crystal"] : [];
   }
 
   addNaviItem(roomId);
@@ -3228,7 +3233,7 @@ function playSE(id) {
   if (!se) return;
   try {
     if (se.currentTime > 0) se.currentTime = 0;
-    se.play()?.catch(() => {});
+    se.play()?.catch(() => { });
   } catch (error) {
     console.warn("効果音を再生できませんでした", id, error);
   }
