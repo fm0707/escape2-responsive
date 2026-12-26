@@ -213,6 +213,7 @@ const IMAGES = {
     threeIconTablet: I51("modal_three_icon_tablet.webp"),
     bearMeripon: I51("modal_bear_meripon.webp"),
     bearCrystal: I51("modal_bear_crystal.webp"),
+    bearCracker: I51("modal_bear_cracker.webp"),
     badendHammer: I51("badend_hammer.webp"),
   },
 };
@@ -1132,7 +1133,7 @@ const rooms = {
       {
         x: 31.7, y: 47.0, width: 21.4, height: 25.1,
         onClick: clickWrap(function () {
-          showObj(null, "「おめでとう！」", IMAGES.modals.bearMeripon, "「おめでとう！」");
+          showObj(null, "「おめでとう！」", IMAGES.modals.bearCracker, "「おめでとう！」");
 
         }),
         description: 'クラッカーを鳴らすクマ妖精',
