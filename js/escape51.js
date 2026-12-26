@@ -2199,7 +2199,7 @@ function canUseNavigation() {
 }
 
 function isNavigationRoom(roomId) {
-  return ["fl1Radder", "fl2Ladder", "fl3Kitchen"].includes(roomId);
+  return ["fl1Radder", "fl2Ladder", "fl3Kitchen", "fl3Playroom"].includes(roomId);
 }
 
 function addNaviItem(room) {
