@@ -339,10 +339,8 @@ const rooms = {
             feedTotemMouse();
             return;
           }
-          const title = "トーテムポールのようなものがある";
-          showImageModal(title, IMAGES.modals.totem, null, [{ text: "閉じる", action: "close" }],
-            () => showObj(null, title, IMAGES.modals.totem2, title), "トーテムポールを詳しく見る");
-          updateMessage(title);
+          showDetailImageModal("トーテムポールのようなものがある", IMAGES.modals.totem,
+            IMAGES.modals.totem2, "トーテムポールを詳しく見る");
         }),
         description: 'トーテムポール',
         zIndex: 5,
@@ -826,10 +824,7 @@ const rooms = {
       {
         x: 66.6, y: 64.8, width: 32.3, height: 17.0,
         onClick: clickWrap(function () {
-          const title = "右のベッド";
-          showImageModal(title, IMAGES.modals.open, null, [{ text: "閉じる", action: "close" }],
-            () => showObj(null, title, IMAGES.modals.openZoom, title), "拡大して見る");
-          updateMessage(title);
+          showDetailImageModal("右のベッド", IMAGES.modals.open, IMAGES.modals.openZoom, "拡大して見る");
         }),
         description: '右ベッド',
         zIndex: 5,
@@ -2985,6 +2980,28 @@ function showObj(flagKey, title, imgSrc, msg, altImgSrc, msgEn) {
   }
   showImageModal(title, imgSrc, altImgSrc, [{ text: "閉じる", action: "close" }]);
   updateMessage(uiLang === "en" && altImgSrc ? msgEn || msg : msg);
+}
+
+function showDetailImageModal(title, src, detailSrc, label) {
+  updateMessage(title);
+  showImageModal(title, src, null, [{ text: "閉じる", action: "close" }], async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const detail = new Image();
+    detail.className = "showobj-image";
+    detail.alt = title;
+    detail.src = detailSrc;
+    try {
+      await detail.decode();
+    } catch {
+      button.disabled = false;
+      return;
+    }
+    if (!button.isConnected) return;
+    button.replaceChildren(detail);
+    button.style.cursor = "default";
+    button.setAttribute("aria-label", title);
+  }, label);
 }
 
 function showImageModal(title, imgSrc, altImgSrc, buttons, onImageClick, imageButtonLabel = "商品案内を見る") {
