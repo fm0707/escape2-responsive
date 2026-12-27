@@ -1254,6 +1254,7 @@ function openFeedbackForm(endingId) {
 function initGame() {
   changeRoom(gameState.currentRoom);
   updateInventoryDisplay();
+  updateMessage("気が付くと壊れた梯子の前に立っていた。");
 }
 
 function resolveAreaMetric(area, key) {
