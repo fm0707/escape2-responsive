@@ -1393,6 +1393,7 @@ function travelWithSteps(destRoom, { soundId = "se-ashioto", transitionDelay = 4
   const overlay = document.getElementById("roomEffectOverlay");
   state.fx ??= {};
   state.fx.lockInput = true;
+  syncGameInput();
   if (soundId) playSE(soundId);
   if (overlay) {
     overlay.style.background = "#000";
@@ -1412,6 +1413,7 @@ function travelWithSteps(destRoom, { soundId = "se-ashioto", transitionDelay = 4
       }
       endingTravelActive = false;
       state.fx.lockInput = false;
+      syncGameInput();
     }, 100);
   }, transitionDelay);
 }
@@ -1916,10 +1918,9 @@ async function ringKitchenGong() {
   if (flags.bearEating || !flags.tableBeerFilled || flags.tableBread !== "panLong") return;
 
   const state = gameState;
-  const container = document.querySelector(".game-container");
   state.fx ??= {};
   state.fx.lockInput = true;
-  container.inert = true;
+  syncGameInput();
   hoveredAreaIndex = null;
   const start = performance.now();
   try {
@@ -1944,7 +1945,7 @@ async function ringKitchenGong() {
   } finally {
     delete state.fx.kitchenBear;
     state.fx.lockInput = false;
-    container.inert = false;
+    syncGameInput();
     renderCanvasRoom();
   }
 }
@@ -2364,10 +2365,9 @@ async function inspectClayTablet() {
     return;
   }
 
-  const container = document.querySelector(".game-container");
-  container.inert = true;
   gameState.fx ??= {};
   gameState.fx.lockInput = true;
+  syncGameInput();
   showModal("印章を転がした", '<canvas id="clayStamp" class="showobj-image" width="1024" height="1024"></canvas>', []);
   const ctx = document.getElementById("clayStamp").getContext("2d");
   let timeout;
@@ -2411,7 +2411,7 @@ async function inspectClayTablet() {
   } finally {
     clearTimeout(timeout);
     gameState.fx.lockInput = false;
-    container.inert = false;
+    syncGameInput();
   }
 }
 
@@ -2466,10 +2466,9 @@ function repairLadder() {
   }
 
   const overlay = document.getElementById("roomEffectOverlay");
-  const container = document.querySelector(".game-container");
   gameState.fx ??= {};
   gameState.fx.lockInput = true;
-  container.inert = true;
+  syncGameInput();
   overlay.style.opacity = 1;
   setTimeout(() => {
     playSE("se-kugi");
@@ -2480,8 +2479,8 @@ function repairLadder() {
     updateMessage("はしごを修理した。");
     setTimeout(() => {
       overlay.style.opacity = 0;
-      container.inert = false;
       gameState.fx.lockInput = false;
+      syncGameInput();
     }, 1000);
   }, 600);
 }
@@ -2534,11 +2533,10 @@ function feedTotemMouse() {
 function playMouseBeam() {
   const flags = getMainFlags();
   const lightingLamp = flags.waraBurnt && flags.lampOnAshes === "lampOff";
-  const container = document.querySelector(".game-container");
   const ctx = canvas.getContext("2d");
-  container.inert = true;
   gameState.fx ??= {};
   gameState.fx.lockInput = true;
+  syncGameInput();
   hoveredAreaIndex = null;
   playSE("se-byun");
   const start = performance.now();
@@ -2548,7 +2546,7 @@ function playMouseBeam() {
       if (lightingLamp) flags.lampOnAshes = "lampOn";
       else flags.waraBurnt = true;
       gameState.fx.lockInput = false;
-      container.inert = false;
+      syncGameInput();
       renderCanvasRoom();
       updateMessage(lightingLamp ? "ランプに火がついた。" : "藁が燃えてしまった。");
       return;
@@ -2724,10 +2722,9 @@ function bookshelfMoved() {
 function moveBookshelf() {
   const state = gameState;
   const overlay = document.getElementById("roomEffectOverlay");
-  const container = document.querySelector(".game-container");
   state.fx ??= {};
   state.fx.lockInput = true;
-  container.inert = true;
+  syncGameInput();
   hoveredAreaIndex = null;
   playSE("se-gogogo");
   overlay.style.opacity = 1;
@@ -2740,8 +2737,8 @@ function moveBookshelf() {
     }
     setTimeout(() => {
       overlay.style.opacity = 0;
-      container.inert = false;
       state.fx.lockInput = false;
+      syncGameInput();
     }, 400);
   }, 650);
 }
@@ -2805,11 +2802,10 @@ function horsePose() {
 
 async function feedHorse() {
   if (!hasItem("carrot") || gameState.fx?.lockInput || getMainFlags().horseFed) return;
-  const container = document.querySelector(".game-container");
   const state = gameState;
   state.fx ??= {};
   state.fx.lockInput = true;
-  container.inert = true;
+  syncGameInput();
   hoveredAreaIndex = null;
   removeItem("carrot");
   updateMessage("わらの上にニンジンを置いた。");
@@ -2843,7 +2839,7 @@ async function feedHorse() {
   } finally {
     delete state.fx.horse;
     state.fx.lockInput = false;
-    container.inert = false;
+    syncGameInput();
     renderCanvasRoom();
   }
 }
@@ -3109,6 +3105,12 @@ function toggleBGM() {
   updateBGMButton();
 }
 
+// モーダルと演出が重なる場合は、両方が終了するまで背面の操作を止める。
+function syncGameInput() {
+  const modalOpen = document.getElementById("modal").style.display === "flex";
+  document.querySelector(".game-container").inert = modalOpen || !!gameState.fx?.lockInput;
+}
+
 // モーダル表示
 function showModal(title, content, buttons, onSequenceSuccess, options) {
   options = options || {};
@@ -3142,6 +3144,7 @@ function showModal(title, content, buttons, onSequenceSuccess, options) {
   modalContent.scrollTop = 0;
   modalContent.scrollLeft = 0;
   document.getElementById("modal").style.display = "flex";
+  syncGameInput();
 
   if (!buttons || buttons.length === 0) return;
 
@@ -3189,6 +3192,7 @@ function showModal(title, content, buttons, onSequenceSuccess, options) {
 
 function closeModal() {
   document.getElementById("modal").style.display = "none";
+  syncGameInput();
   // 次のモーダルが登録されていれば表示
   if (window._nextModal) {
     // 登録内容は {title, content, buttons, after} オブジェクト
