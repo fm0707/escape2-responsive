@@ -214,7 +214,8 @@ const IMAGES = {
     bearMeripon: I51("modal_bear_meripon.webp"),
     bearCrystal: I51("modal_bear_crystal.webp"),
     bearCracker: I51("modal_bear_cracker.webp"),
-    badendHammer: I51("badend_hammer.webp"),
+    badendHammer1: I51("badend_hammer1.webp"),
+    badendHammer2: I51("badend_hammer2.webp"),
   },
 };
 
@@ -1222,16 +1223,28 @@ function getInventoryItemImage(itemId) {
 }
 
 function showEndingReport(endingId = "end") {
-  const ending = rooms[endingId];
+  const ENDING_INFO = {
+    end: {
+      title: "🚢ノーマルエンド",
+      desc: "甲板へ脱出しました！",
+      secretText: "どこに着くのでしょうか。",
+    },
+    trueEnd: {
+      title: "🌳トゥルーエンド",
+      desc: "緑の楽園に脱出しました！",
+      secretText: "💐 長い道のりにお付き合いいただき、ありがとうございました！",
+    },
+  };
+  const info = ENDING_INFO[endingId] || ENDING_INFO.end;
   const elapsed = Math.max(0, Math.round((Date.now() - playStartedAt) / 1000));
   const playTime = `${Math.floor(elapsed / 60)}分${String(elapsed % 60).padStart(2, "0")}秒`;
   showModal("エンディング", `
     <div style="max-width:520px;text-align:center;">
-      <h2 style="margin-top:0;">${ending.name}</h2>
-      <p style="margin:6px 0 12px;font-weight:bold;">${ending.description}</p>
+      <h2 style="margin-top:0;">${info.title}</h2>
+      <p style="margin:6px 0 12px;font-weight:bold;">${info.desc}</p>
       <p style="margin:4px 0;">プレイ時間：<b>${playTime}</b></p>
       <p style="margin:4px 0;">ヒント利用：<b>${hintCount} 回</b></p>
-      <p style="margin:12px 0;font-size:.9em;opacity:.85;">遊んでくれてありがとうございました！</p>
+      ${info.secretText ? `<p style="margin:12px 0;font-size:.9em;opacity:.85;">${info.secretText}</p>` : ""}
     </div>
   `, [
     { text: "最初から", action: "restart" },
@@ -1840,8 +1853,7 @@ function showBearDance() {
         cancelAnimationFrame(musicFrame);
         clearTimeout(melodyTimer);
         harpAudio.mery?.pause();
-        playSE("se-punch");
-        showBadEnd("【BAD END】クマ妖精は勢いよくハンマーを振り下ろした。", IMAGES.modals.badendHammer);
+        showHammerBadEnd();
       }
     }]);
     return;
@@ -1959,7 +1971,7 @@ function showBreadShelf() {
   }));
   choices.push({ text: "閉じる", action: "close" });
   showModal("どのパンを持っていく？",
-    held ? getItemName(held) + "を持っている。別のパンを選ぶと交換できる。" : "持っていけるパンは1つだけだ。",
+    held ? getItemName(held) + "を持っている。別のパンを選ぶと交換できる。" : "",
     choices, null, { contentClass: "bread-shelf" });
 }
 
@@ -2356,7 +2368,7 @@ async function inspectClayTablet() {
   container.inert = true;
   gameState.fx ??= {};
   gameState.fx.lockInput = true;
-  showModal("印章を転がす", '<canvas id="clayStamp" class="showobj-image" width="1024" height="1024"></canvas>', []);
+  showModal("印章を転がした", '<canvas id="clayStamp" class="showobj-image" width="1024" height="1024"></canvas>', []);
   const ctx = document.getElementById("clayStamp").getContext("2d");
   let timeout;
   try {
@@ -2667,7 +2679,7 @@ function showDiskPuzzle() {
   function refresh() {
     draw();
     disk.classList.toggle("solved", flags.diskSolved);
-    status.textContent = flags.diskSolved ? "絵柄が揃った。" : "輪をタップして絵柄を揃えよう。";
+    status.textContent = flags.diskSolved ? "絵柄が揃った。" : "回転できそうだ。";
   }
   image.onerror = () => { status.textContent = "円盤の画像を読み込めませんでした。"; };
   image.onload = refresh;
@@ -2839,7 +2851,7 @@ async function feedHorse() {
 function showBeerCabinet() {
   const flags = getMainFlags();
   function takeBeer() {
-    acquireItemOnce("beerTaken", "beer", "ビールを見つけた", IMAGES.items.beer, "ビールを手に入れた。");
+    acquireItemOnce("beerTaken", "beer", "キャビネットからビールを見つけた", IMAGES.items.beer, "ビールを手に入れた。");
   }
   if (flags.beerTaken || flags.beerCabinetUnlocked) return takeBeer();
 
@@ -3196,6 +3208,25 @@ function closeModal() {
     if (modal.after) modal.after();
   }
   window.dispatchEvent(new Event("modal:closed"));
+}
+
+async function showHammerBadEnd() {
+  const { badendHammer1, badendHammer2 } = IMAGES.modals;
+  showBadEnd("【BAD END】クマ妖精は勢いよくハンマーを振り下ろした。", badendHammer1);
+  const first = document.querySelector("#modalContent .showobj-image");
+  const second = new Image();
+  second.src = badendHammer2;
+  try {
+    await Promise.all([
+      first.decode().then(() => new Promise(resolve => setTimeout(resolve, 500))),
+      second.decode(),
+    ]);
+  } catch {
+    return;
+  }
+  if (!first.isConnected || !first.getClientRects().length) return;
+  first.src = badendHammer2;
+  playSE("se-punch");
 }
 
 function showBadEnd(title, image) {
