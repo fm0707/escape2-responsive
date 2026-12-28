@@ -1840,6 +1840,7 @@ function showBearDance() {
         cancelAnimationFrame(musicFrame);
         clearTimeout(melodyTimer);
         harpAudio.mery?.pause();
+        playSE("se-punch");
         showBadEnd("【BAD END】クマ妖精は勢いよくハンマーを振り下ろした。", IMAGES.modals.badendHammer);
       }
     }]);
@@ -2426,7 +2427,10 @@ function drawRollingSeal(ctx, seal, x) {
 }
 
 function ringSnakeBell(snake) {
-  if (gameState.selectedItem !== "hammer") return;
+  if (gameState.selectedItem !== "hammer") {
+    updateMessage("鐘がある");
+    return;
+  }
   playSE("se-bell");
   playSE("se-suribachi");
   getMainFlags().activeSnake = snake;
