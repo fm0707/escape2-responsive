@@ -3224,13 +3224,14 @@ async function showHammerBadEnd() {
     await Promise.all([
       first.decode().then(() => new Promise(resolve => setTimeout(resolve, 500))),
       second.decode(),
+      playSE("se-punch"),
     ]);
   } catch {
     return;
   }
   if (!first.isConnected || !first.getClientRects().length) return;
   first.src = badendHammer2;
-  playSE("se-punch");
+
 }
 
 function showBadEnd(title, image) {
