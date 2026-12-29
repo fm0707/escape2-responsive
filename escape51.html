@@ -43,6 +43,29 @@
       display: block;
     }
 
+    #sceneLoading:not([hidden]) {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 18px;
+      background: #24140d;
+      color: #fff1d2;
+      text-align: center;
+    }
+
+    #retryScene {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 10px;
+      background: #ffd768;
+      color: #462506;
+      font: inherit;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
     .ui-panel {
       flex-wrap: wrap;
       width: 100%;
@@ -1168,6 +1191,10 @@
 
     <div class="game-scene">
       <canvas id="gameCanvas" width="640" height="640" style="width: 90vw; max-width: 640px"></canvas>
+      <div id="sceneLoading" hidden>
+        <span id="sceneLoadingText" role="status"></span>
+        <button id="retryScene" type="button" hidden>画像を再読み込み</button>
+      </div>
     </div>
 
 

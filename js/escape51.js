@@ -1438,30 +1438,31 @@ function travelWithSteps(destRoom, { soundId = "se-ashioto", transitionDelay = 4
   }, transitionDelay);
 }
 
+function currentBackground() {
+  const roomId = gameState.currentRoom;
+  const backgrounds = IMAGES.rooms[roomId];
+  return Array.isArray(backgrounds)
+    ? backgrounds[gameState[roomId].flags.backgroundState] ?? backgrounds[0]
+    : backgrounds;
+}
+
 function renderCanvasRoom() {
   const ctx = canvas.getContext("2d");
   const roomId = gameState.currentRoom;
   const room = rooms[roomId];
-  const backgrounds = IMAGES.rooms[roomId];
-  const bgSrc = Array.isArray(backgrounds)
-    ? backgrounds[gameState[roomId].flags.backgroundState] ?? backgrounds[0]
-    : backgrounds;
-  const bgImg = loadedImages[bgSrc];
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-  if (bgImg?.naturalWidth) {
-    ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
-  } else {
-    ctx.save();
-    ctx.fillStyle = "#24140d";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#f4f1e8";
-    ctx.font = "28px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(room.name, canvas.width / 2, canvas.height / 2);
-    ctx.restore();
+  const bgSrc = currentBackground();
+  const bgImg = getSceneImage(bgSrc);
+  if (!bgImg) {
+    const entry = sceneImages.get(bgSrc);
+    showSceneLoading(entry.failed && entry.attempt >= retryDelays.length);
+    return;
   }
+  if (canvas.inert) {
+    sceneLoading.hidden = true;
+    canvas.inert = false;
+  }
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
 
   if (roomId === "fl3BoardGame") drawQueenBoard(ctx);
   if (roomId === "fl3Table" && getMainFlags().tableBeerFilled) drawTableBeer(ctx);
@@ -1527,7 +1528,7 @@ function drawRoomItems(ctx, canvas, roomId, behindBackground = false) {
 
       const imgSrc = typeof area.item.src === "function" ? area.item.src() :
         area.item.src || IMAGES.items[key];
-      const img = loadedImages[imgSrc];
+      const img = getSceneImage(imgSrc);
       if (img && img.complete && img.naturalWidth > 0) {
         const areaAlpha = typeof area.alpha === "function" ? area.alpha() : area.alpha;
         const alpha = areaAlpha === undefined ? 1 : areaAlpha;
@@ -1583,7 +1584,7 @@ function showQueenRule() {
 
 function drawQueenBoard(ctx) {
   const { boardPieces, boardSolved } = getMainFlags();
-  const queen = loadedImages[IMAGES.items.piece];
+  const queen = getSceneImage(IMAGES.items.piece);
   ctx.save();
   ctx.scale(canvas.width / 1024, canvas.height / 1024);
   const { left, top, step } = boardGrid;
@@ -3318,19 +3319,66 @@ function playSE(id) {
   }
 }
 
-const loadedImages = {};
+const sceneImages = new Map();
+const retryDelays = [1000, 2000, 4000];
+const sceneLoading = document.getElementById("sceneLoading");
+const sceneLoadingText = document.getElementById("sceneLoadingText");
+const retryScene = document.getElementById("retryScene");
+
+function showSceneLoading(failed) {
+  if (!sceneLoading.hidden && retryScene.hidden === !failed) return;
+  canvas.inert = true;
+  sceneLoading.hidden = false;
+  sceneLoadingText.textContent = failed ? "画像を読み込めませんでした。" : "画像を読み込んでいます…";
+  retryScene.hidden = !failed;
+}
+
+retryScene.onclick = () => {
+  loadSceneImage(currentBackground(), 0, true);
+  renderCanvasRoom();
+};
+
+function loadSceneImage(src, attempt = 0, manual = false) {
+  const img = new Image();
+  const entry = { img, attempt, failed: false, pendingRetry: false };
+  sceneImages.set(src, entry);
+  const timeout = setTimeout(() => finish(false), 20000);
+  function finish(ok) {
+    clearTimeout(timeout);
+    img.onload = img.onerror = null;
+    if (sceneImages.get(src) !== entry) return;
+    entry.failed = !ok;
+    if (!ok) img.removeAttribute("src");
+    renderCanvasRoom();
+  }
+  img.onload = () => finish(true);
+  img.onerror = () => finish(false);
+  if (src === currentBackground()) img.fetchPriority = "high";
+  img.src = (manual || attempt) && location.protocol !== "file:"
+    ? src + "?retry=" + Date.now() : src;
+}
+
+// 先読み失敗時は、実際に表示する画像だけを再取得する。
+function getSceneImage(src) {
+  const entry = sceneImages.get(src);
+  if (!entry) return null;
+  if (!entry.failed) return entry.img.complete && entry.img.naturalWidth ? entry.img : null;
+  if (!entry.pendingRetry && entry.attempt < retryDelays.length) {
+    entry.pendingRetry = true;
+    setTimeout(() => {
+      if (sceneImages.get(src) === entry) loadSceneImage(src, entry.attempt + 1);
+    }, retryDelays[entry.attempt]);
+  }
+  return null;
+}
 
 function preloadImages() {
   const sources = [
+    currentBackground(),
     ...Object.values(IMAGES.rooms).flat(),
     ...Object.values(IMAGES.items),
   ];
-  for (const src of new Set(sources)) {
-    const img = new Image();
-    loadedImages[src] = img;
-    img.onload = renderCanvasRoom;
-    img.src = src;
-  }
+  for (const src of new Set(sources)) loadSceneImage(src);
 }
 
 const startupModalSources = [];
@@ -3566,7 +3614,6 @@ async function startGame() {
 
   initGame();
   updateBGMButton();
-  canvas.inert = false;
   void preloadRemainingModalImages();
 }
 
