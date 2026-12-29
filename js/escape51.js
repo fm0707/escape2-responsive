@@ -216,6 +216,7 @@ const IMAGES = {
     bearCracker: I51("modal_bear_cracker.webp"),
     badendHammer1: I51("badend_hammer1.webp"),
     badendHammer2: I51("badend_hammer2.webp"),
+    sheepFuku: I51("modal_sheep_fuku.webp"),
   },
 };
 
@@ -1133,6 +1134,17 @@ const rooms = {
 
         }),
         description: 'クラッカーを鳴らすクマ妖精',
+        zIndex: 5,
+        usable: () => true,
+        item: { img: 'IMAGE_KEY', visible: () => true }
+      },
+      {
+        x: 10.9, y: 60.6, width: 19.3, height: 22.0,
+        onClick: clickWrap(function () {
+          showObj(null, "「メェ～」", IMAGES.modals.sheepFuku, "羊は嬉しそうだ");
+
+        }),
+        description: 'エンディングのメリポン',
         zIndex: 5,
         usable: () => true,
         item: { img: 'IMAGE_KEY', visible: () => true }
