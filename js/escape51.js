@@ -53,7 +53,7 @@ const BGM_BASE = USE_LOCAL_ASSETS
   : "https://pub-40dbb77d211c4285aa9d00400f68651b.r2.dev/sounds/51";
 const DEFAULT_BGM = `${BGM_BASE}/kaizokusen_dangeon.mp3`;
 const END_BGM = `${BGM_BASE}/the_mastersingers_of_nuremberg.mp3`;
-const TRUE_END_BGM = `${BGM_BASE}/peergynt1-1-asano_kibun.mp3`;
+const TRUE_END_BGM = `${BGM_BASE}/Grieg_Morning_Mood_Op46.mp3`;
 
 const IMAGES = {
   rooms: {
