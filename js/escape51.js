@@ -1263,6 +1263,14 @@ function showEndingReport(endingId = "end") {
     { text: "プレイ後アンケート", action: () => openFeedbackForm(endingId) },
     { text: "閉じる", action: "close" },
   ]);
+  document.getElementById("modalButtons").insertAdjacentHTML("afterend", `
+    <div style="text-align:center;margin-top:8px;">
+      <a href="https://www.buymeacoffee.com/suraseven" target="_blank" rel="noopener noreferrer"
+        style="display:inline-block;padding:12px 20px;border-radius:10px;background:#ffdd00;color:#000;font:bold 16px/1.3 Arial,sans-serif;text-decoration:none;">
+        ☕ Buy me a coffee
+      </a>
+    </div>
+  `);
 }
 
 function openFeedbackForm(endingId) {
