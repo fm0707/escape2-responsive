@@ -1652,7 +1652,7 @@ function showPlayroomCabinet() {
     return;
   }
 
-  const solution = "右左右右右左";
+  const solution = "RLRRRL";
   let input = "";
   function submit() {
     if (input !== solution) {
@@ -1667,8 +1667,8 @@ function showPlayroomCabinet() {
   }
   showModal("キャビネット", `
     <div id="playroomPad" class="drawer-grid">
-      <button type="button" aria-label="左"></button>
-      <button type="button" aria-label="右"></button>
+      <button type="button" data-direction="L" aria-label="左"></button>
+      <button type="button" data-direction="R" aria-label="右"></button>
     </div>
     <div id="playroomStatus" role="status"></div>
   `, [
@@ -1679,7 +1679,7 @@ function showPlayroomCabinet() {
   document.querySelectorAll("#playroomPad button").forEach(button => {
     button.onclick = () => {
       if (input.length >= solution.length) return;
-      input += button.getAttribute("aria-label");
+      input += button.dataset.direction;
       status.textContent = "";
     };
   });
